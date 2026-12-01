@@ -1,0 +1,61 @@
+def _validate_percent(percent):
+    if not 1 <= percent <= 90:
+        raise ValueError("Phần trăm giảm phải từ 1 đến 90.")
+
+def discounted_price(price, percent):
+    _validate_percent(percent)
+    discounted = price * (100 - percent) // 100
+    rounded = (discounted // 1000) * 1000
+    return max(1000, rounded)
+
+
+def apply_discount_in_place(prices, percent):
+    _validate_percent(percent)
+    for i in range(len(prices)):
+        prices[i] = discounted_price(prices[i], percent)
+
+
+def discounted_copy(prices, percent):
+    _validate_percent(percent)
+    return [discounted_price(price, percent) for price in prices]
+
+
+def total_after_discount(prices, percent):
+    _validate_percent(percent)
+    total = 0
+    for price in prices:
+        total += discounted_price(price, percent)
+    return total
+
+
+if __name__ == "__main__":
+    prices = [259000, 99000, 1490000, 1500]
+    print(
+        "Giá 259.000đ giảm 15%:",
+        discounted_price(259000, 15)
+    )
+    preview = discounted_copy(prices, 15)
+    print("Xem trước:", preview, "| giá gốc:", prices)
+
+    total = total_after_discount(prices, 15)
+    print("Tổng nếu mua mỗi món một cái:", total)
+
+    apply_prices = prices.copy()
+    result = apply_discount_in_place(apply_prices, 15)
+
+    print("Áp dụng tại chỗ trả về:", result)
+    print("Giá sau khi áp dụng:", apply_prices)
+
+    empty_prices = []
+    apply_discount_in_place(empty_prices, 15)
+
+    print(
+        "Gian hàng trống:",
+        discounted_copy(empty_prices, 15),
+        total_after_discount(empty_prices, 15)
+    )
+
+    try:
+        discounted_price(259000, 95)
+    except ValueError as error:
+        print("Giảm 95%:", error)
