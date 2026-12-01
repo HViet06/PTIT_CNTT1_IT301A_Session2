@@ -1,56 +1,38 @@
-## 1. Hàm total_pages
+## 1. Hàm top_prices
 
-- Lỗi: `n_orders // size` sử dụng phép chia lấy phần nguyên nên bỏ qua trang cuối nếu còn đơn dư.
-- Với 7 đơn: `7 // 3 = 2`, kết quả đúng phải là 3 trang.
-- Công thức sửa: `(n_orders + size - 1) // size`.
+- Lỗi: `prices.sort(reverse=True)` sắp xếp trực tiếp list gốc, làm thay đổi thứ tự niêm yết.
+- Sửa: Dùng `sorted(prices, reverse=True)` để tạo list mới đã sắp xếp.
+- Bộ nhớ phụ sau sửa: O(n).
 
-Kiểm tra:
-- 6 đơn: `(6 + 3 - 1) // 3 = 2`.
-- 7 đơn: `(7 + 3 - 1) // 3 = 3`.
-- 0 đơn: `(0 + 3 - 1) // 3 = 0`.
+Nếu viết `ranked = prices.sort(reverse=True)`, `ranked` nhận giá trị `None` vì `sort()` không trả về list. Khi gọi `ranked[:k]` sẽ gây lỗi TypeError.
 
-## 2. Lỗi tính vị trí trong get_page
+## 2. Hàm average_price
 
-- Lỗi: `start = page * size` khiến trang 1 bắt đầu từ vị trí 3 thay vì vị trí 0.
-- Sửa: `start = (page - 1) * size`.
-- Đơn mới nhất nằm ở vị trí `len(orders) - 1` trong list ban đầu.
+- Lỗi: `copy = prices[:]` tạo bản sao toàn bộ danh sách. Với 100.000 sản phẩm sẽ tạo thêm 100.000 phần tử.
+- Không cần bản sao vì chỉ cần duyệt để tính tổng.
+- Sửa: Duyệt trực tiếp `prices`.
+- Bộ nhớ phụ: Trước sửa O(n), sau sửa O(1).
 
-Trang 0 có đơn vì chương trình chưa kiểm tra số trang hợp lệ trước khi lấy dữ liệu.
+Khi danh sách rỗng, `len(prices) = 0`, dẫn đến phép chia cho 0 và gây `ZeroDivisionError`.
 
-Cần kiểm tra:
-- `page < 1`.
-- `page > total_pages(len(orders), size)`.
+Cách sửa: Kiểm tra nếu danh sách rỗng thì trả về `None` trước khi tính trung bình.
 
-Nếu không hợp lệ thì trả về `[]`.
+## 3. Hàm cheapest_after_discount
 
-## 3. Lỗi bộ nhớ phụ
+- Lỗi: `discounted = prices` không tạo list mới mà chỉ tạo thêm tên tham chiếu đến cùng một list.
+- Lệnh `discounted[i] = ...` làm thay đổi trực tiếp giá niêm yết ban đầu.
+- Sửa: Duyệt từng phần tử, tính giá sau giảm và lưu giá nhỏ nhất vào một biến `cheapest`.
+- Không cần tạo list mới vì chỉ cần tìm giá trị nhỏ nhất.
+- Bộ nhớ phụ: O(1).
 
-- `orders[::-1]` tạo một list mới chứa toàn bộ phần tử.
-- Với 50.000 đơn sẽ tạo thêm 50.000 phần tử.
-- Bộ nhớ phụ hiện tại: O(n).
+## 4. Bảng tổng hợp độ phức tạp
 
-Cách sửa: Tính trực tiếp vị trí trong `orders`, chỉ thêm các đơn thuộc trang cần lấy vào list kết quả.
-
-Công thức vị trí bắt đầu:
-`start = len(orders) - page * size`
-
-Với trang 2, 7 đơn và 3 đơn mỗi trang:
-- `start = 7 - 2 * 3 = 1`.
-- Lấy các vị trí 3, 2, 1 theo thứ tự ngược.
-- Kết quả: `['DH8004', 'DH8003', 'DH8002']`.
-
-## 4. Bảng độ phức tạp
-
-| Hàm get_page | Thời gian | Bộ nhớ phụ |
+| Hàm | Thời gian | Bộ nhớ phụ |
 |---|---|---|
-| Trước khi sửa | O(n + size) | O(n + size) |
-| Sau khi sửa | O(size) | O(size) |
+| top_prices | O(n log n) | O(n) |
+| average_price | O(n) | O(1) |
+| cheapest_after_discount | O(n) | O(1) |
 
 ## 5. Kết luận
 
-Sau khi sửa:
-- Số trang được tính chính xác bằng phép chia làm tròn lên.
-- Trang 1 hiển thị đơn mới nhất.
-- Trang không hợp lệ trả về list rỗng.
-- Không tạo bản sao toàn bộ danh sách đơn hàng.
-- Không làm thay đổi list `orders` ban đầu.
+Sau khi sửa, cả ba hàm đều không làm thay đổi list `prices` ban đầu. Hàm `average_price` và `cheapest_after_discount` không tạo list mới, giúp tiết kiệm bộ nhớ. Đồng thời, danh sách rỗng được xử lý bằng cách trả về `None`
